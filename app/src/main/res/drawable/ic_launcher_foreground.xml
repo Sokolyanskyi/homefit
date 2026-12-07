@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Мягкое свечение за гантелью -->
+    <path
+        android:fillColor="#14FFFFFF"
+        android:pathData="M54,30 a24,24 0 1 0 0.01,0 z" />
+    <path
+        android:fillColor="#22FFFFFF"
+        android:pathData="M54,36 a18,18 0 1 0 0.01,0 z" />
+
+    <!-- Гантель: скруглённые блины + гриф -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M39,41 h5 a3.5,3.5 0 0 1 3.5,3.5 v19 a3.5,3.5 0 0 1 -3.5,3.5 h-5 a3.5,3.5 0 0 1 -3.5,-3.5 v-19 a3.5,3.5 0 0 1 3.5,-3.5 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M64,41 h5 a3.5,3.5 0 0 1 3.5,3.5 v19 a3.5,3.5 0 0 1 -3.5,3.5 h-5 a3.5,3.5 0 0 1 -3.5,-3.5 v-19 a3.5,3.5 0 0 1 3.5,-3.5 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M31.5,46 h1.5 a2.75,2.75 0 0 1 2.75,2.75 v10.5 a2.75,2.75 0 0 1 -2.75,2.75 h-1.5 a2.75,2.75 0 0 1 -2.75,-2.75 v-10.5 a2.75,2.75 0 0 1 2.75,-2.75 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M75,46 h1.5 a2.75,2.75 0 0 1 2.75,2.75 v10.5 a2.75,2.75 0 0 1 -2.75,2.75 h-1.5 a2.75,2.75 0 0 1 -2.75,-2.75 v-10.5 a2.75,2.75 0 0 1 2.75,-2.75 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M49.5,49.5 h9 a3,3 0 0 1 3,3 v3 a3,3 0 0 1 -3,3 h-9 a3,3 0 0 1 -3,-3 v-3 a3,3 0 0 1 3,-3 z" />
+
+    <!-- Акцентный блик на грифе -->
+    <path
+        android:fillColor="#B2FFF2"
+        android:fillAlpha="0.85"
+        android:pathData="M49.5,49.5 h4 v9 h-4 z" />
+</vector>

@@ -1,0 +1,106 @@
+{
+  "programs": [
+    {
+      "id": 17,
+      "name": "Пятница · Грудь, Плечи, Бицепс, Трицепс · 29 ноября",
+      "note": "",
+      "createdAt": 1795984545693,
+      "category": "",
+      "level": ""
+    }
+  ],
+  "program_days": [
+    {
+      "id": 38,
+      "programId": 17,
+      "name": "Пятница · Грудь, Плечи, Бицепс, Трицепс · Грудь, Плечи",
+      "position": 0
+    }
+  ],
+  "program_exercises": [
+    {
+      "id": 169,
+      "dayId": 38,
+      "exerciseId": 6,
+      "position": 0,
+      "targetSets": 3,
+      "targetRepsMin": 15,
+      "targetRepsMax": 15,
+      "targetSeconds": 40,
+      "restSeconds": 60,
+      "name": "Обратные отжимания от стула"
+    },
+    {
+      "id": 170,
+      "dayId": 38,
+      "exerciseId": 108,
+      "position": 1,
+      "targetSets": 4,
+      "targetRepsMin": 15,
+      "targetRepsMax": 16,
+      "targetSeconds": 40,
+      "restSeconds": 60,
+      "name": "Подъём гантелей через стороны"
+    },
+    {
+      "id": 171,
+      "dayId": 38,
+      "exerciseId": 118,
+      "position": 2,
+      "targetSets": 3,
+      "targetRepsMin": 10,
+      "targetRepsMax": 12,
+      "targetSeconds": 40,
+      "restSeconds": 60,
+      "name": "Жим штанги на наклонной скамье"
+    },
+    {
+      "id": 172,
+      "dayId": 38,
+      "exerciseId": 119,
+      "position": 3,
+      "targetSets": 4,
+      "targetRepsMin": 15,
+      "targetRepsMax": 17,
+      "targetSeconds": 40,
+      "restSeconds": 60,
+      "name": "Разведение гантелей на заднюю дельту"
+    },
+    {
+      "id": 173,
+      "dayId": 38,
+      "exerciseId": 120,
+      "position": 4,
+      "targetSets": 3,
+      "targetRepsMin": 12,
+      "targetRepsMax": 12,
+      "targetSeconds": 40,
+      "restSeconds": 60,
+      "name": "Сгибания EZ-грифа"
+    },
+    {
+      "id": 174,
+      "dayId": 38,
+      "exerciseId": 101,
+      "position": 5,
+      "targetSets": 4,
+      "targetRepsMin": 7,
+      "targetRepsMax": 10,
+      "targetSeconds": 40,
+      "restSeconds": 60,
+      "name": "Жим штанги лёжа"
+    },
+    {
+      "id": 175,
+      "dayId": 38,
+      "exerciseId": 299,
+      "position": 6,
+      "targetSets": 3,
+      "targetRepsMin": 20,
+      "targetRepsMax": 20,
+      "targetSeconds": 40,
+      "restSeconds": 60,
+      "name": "Разведение гантелей на наклоне"
+    }
+  ]
+}
