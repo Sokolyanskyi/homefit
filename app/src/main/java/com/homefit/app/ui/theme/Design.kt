@@ -1,12 +1,12 @@
 package com.homefit.app.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.homefit.app.domain.model.MuscleGroups
@@ -55,11 +55,55 @@ object Fit {
         else -> Color(0xFF90A4AE)
     }
 
+    /**
+     * Контрастный цвет иконки/текста поверх [muscle]: белый на тёмных цветах,
+     * почти чёрный на светлых (жёлтый, циан). Порог считается по WCAG.
+     */
+    fun onMuscle(group: String): Color {
+        val base = muscle(group)
+        val dark = Color(0xFF17170F)
+        return if (contrastRatio(dark, base) >= contrastRatio(Color.White, base)) dark else Color.White
+    }
+
     /** Мягкая подложка цвета группы для тёмных и светлых тем. */
     @Composable
     fun muscleContainer(group: String): Color {
         val base = muscle(group)
-        return if (isSystemInDarkTheme()) base.copy(alpha = 0.22f) else base.copy(alpha = 0.14f)
+        return if (LocalDarkTheme.current) base.copy(alpha = 0.22f) else base.copy(alpha = 0.14f)
+    }
+
+    /**
+     * Акцент для текста и иконок на поверхности: primary, если он проходит
+     * WCAG AA (4.5:1), иначе onPrimaryContainer. В «Неоне» лайм primary на
+     * светлом фоне не читается (~1.1:1) — там берётся тёмный onPrimaryContainer.
+     */
+    @Composable
+    fun accentTextOn(background: Color): Color {
+        val scheme = MaterialTheme.colorScheme
+        return if (contrastRatio(scheme.primary, background) >= 4.5f) scheme.primary
+        else scheme.onPrimaryContainer
+    }
+
+    /** [accentTextOn] для текущего фона surface. */
+    @Composable
+    fun accentText(): Color = accentTextOn(MaterialTheme.colorScheme.surface)
+
+    /**
+     * [preferred], если он контрастнее на [background], чем [fallback]:
+     * семантический цвет (успех/ошибка) не слепнет на цветных контейнерах,
+     * где тот же оттенок уходит в фон.
+     */
+    fun readableOn(background: Color, preferred: Color, fallback: Color): Color =
+        if (contrastRatio(preferred, background) >= contrastRatio(fallback, background)) preferred
+        else fallback
+
+    /** Коэффициент контраста двух цветов по WCAG 2.1. */
+    private fun contrastRatio(a: Color, b: Color): Float {
+        val la = a.luminance()
+        val lb = b.luminance()
+        val lighter = maxOf(la, lb)
+        val darker = minOf(la, lb)
+        return (lighter + 0.05f) / (darker + 0.05f)
     }
 
     /** Градиент главного призыва к действию — из цветов текущей темы. */

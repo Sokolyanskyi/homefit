@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -119,6 +121,8 @@ fun TodayScreen(navController: NavController) {
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
+        // Верхний inset уже применён в HomeFitRoot вокруг NavHost.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { padding ->
         if (state.loading) {
             Column(
@@ -138,7 +142,8 @@ fun TodayScreen(navController: NavController) {
                 .fillMaxSize()
                 .padding(padding),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 20.dp, end = 20.dp, top = 12.dp, bottom = Fit.navBarClearance,
+                start = Fit.Space.xl, end = Fit.Space.xl, top = Fit.Space.m,
+                bottom = Fit.navBarClearance,
             ),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -168,7 +173,7 @@ fun TodayScreen(navController: NavController) {
                         Icon(
                             Icons.Outlined.Palette,
                             contentDescription = "Настройки",
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = Fit.accentText(),
                         )
                     }
                 }
@@ -326,8 +331,8 @@ fun TodayScreen(navController: NavController) {
                     ) {
                         StatTile(
                             icon = Icons.Outlined.LocalFireDepartment,
-                            iconBg = Color(0xFFFFEBD9),
-                            iconTint = Color(0xFFEF6C00),
+                            iconBg = MaterialTheme.colorScheme.primaryContainer,
+                            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
                             // Без веса объём — ноль: показываем повторения, а не
                             // «100 кг» за сто отжиманий.
                             value = if (state.volumeThisWeek > 0) {
@@ -340,8 +345,8 @@ fun TodayScreen(navController: NavController) {
                         )
                         StatTile(
                             icon = Icons.Outlined.Schedule,
-                            iconBg = Color(0xFFDDEBFF),
-                            iconTint = Color(0xFF3178B5),
+                            iconBg = MaterialTheme.colorScheme.tertiaryContainer,
+                            iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
                             value = Formatters.durationShort(state.activeSecondsThisWeek),
                             label = "время активности",
                             modifier = Modifier.weight(1f),
@@ -504,7 +509,7 @@ private fun CoachOfDayCard(tips: List<CoachTip>, modifier: Modifier = Modifier) 
                 Icon(
                     Icons.Outlined.SelfImprovement,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
@@ -535,7 +540,7 @@ private fun CoachOfDayCard(tips: List<CoachTip>, modifier: Modifier = Modifier) 
                                 CoachCategory.NEXT -> Icons.Outlined.PlayArrow
                             },
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = Fit.accentText(),
                             modifier = Modifier.size(15.dp),
                         )
                     }
@@ -1056,7 +1061,7 @@ private fun CategoriesSection(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onAll) { Text("Все") }
+            TextButton(onClick = onAll) { Text("Все", color = Fit.accentText()) }
         }
         Spacer(Modifier.height(4.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1080,7 +1085,7 @@ private fun CategoriesSection(
                             Icon(
                                 categoryIcon(group),
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = Fit.onMuscle(group),
                                 modifier = Modifier.size(15.dp),
                             )
                         }
@@ -1210,16 +1215,22 @@ private fun QuickWorkoutRow(
             }
             Box(
                 Modifier
-                    .size(40.dp)
-                    .background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape)
+                    .size(48.dp)
                     .clickable(onClick = onStart),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    Icons.Outlined.PlayArrow,
-                    contentDescription = "Начать «${workout.title}»",
-                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                )
+                Box(
+                    Modifier
+                        .size(40.dp)
+                        .background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Outlined.PlayArrow,
+                        contentDescription = "Начать «${workout.title}»",
+                        tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                    )
+                }
             }
         }
     }
@@ -1428,7 +1439,9 @@ private fun SettingsDialog(
                     )
                 }
                 androidx.compose.foundation.lazy.LazyColumn(
-                    modifier = Modifier.height(320.dp),
+                    // Высота по содержимому: фиксированные 320dp не влезали
+                    // на маленьких экранах и обрезали список тем.
+                    modifier = Modifier.heightIn(max = 320.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     items(Themes.all, key = { it.id }) { theme ->

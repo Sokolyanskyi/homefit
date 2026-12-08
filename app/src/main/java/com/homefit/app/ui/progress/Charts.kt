@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.homefit.app.ui.motion.FitMotion
 import com.homefit.app.ui.motion.LocalMotionEnabled
@@ -75,7 +77,19 @@ fun LineChart(values: List<Float>, modifier: Modifier = Modifier) {
         }
     }
 
-    Canvas(modifier.fillMaxWidth().height(180.dp)) {
+    // Canvas для TalkBack пустой: описываем последнее значение и диапазон.
+    val chartDescription = if (values.isEmpty()) {
+        "График без данных"
+    } else {
+        "График прогресса: последнее ${chartValue(values.last())}, " +
+            "от ${chartValue(values.min())} до ${chartValue(values.max())}"
+    }
+    Canvas(
+        modifier
+            .fillMaxWidth()
+            .height(180.dp)
+            .semantics { contentDescription = chartDescription }
+    ) {
         if (springs.size != values.size || springs.isEmpty()) return@Canvas
 
         // Сетка: три горизонтальные линии
@@ -152,7 +166,17 @@ fun BarChart(values: List<Int>, highlightLast: Boolean = false, modifier: Modifi
         }
     }
 
-    Canvas(modifier.fillMaxWidth().height(140.dp)) {
+    val chartDescription = if (values.isEmpty()) {
+        "График без данных"
+    } else {
+        "Тренировок по неделям: всего ${values.sum()}, максимум за неделю ${values.max()}"
+    }
+    Canvas(
+        modifier
+            .fillMaxWidth()
+            .height(140.dp)
+            .semantics { contentDescription = chartDescription }
+    ) {
         if (springs.size != values.size || springs.isEmpty()) return@Canvas
         val slot = size.width / springs.size
         val barWidth = (slot * 0.48f).coerceAtLeast(10f)
@@ -182,3 +206,7 @@ fun BarChart(values: List<Int>, highlightLast: Boolean = false, modifier: Modifi
         }
     }
 }
+
+/** Значение для озвучки: без хвостовых нулей. */
+private fun chartValue(v: Float): String =
+    if (v % 1f == 0f) v.toInt().toString() else "%.1f".format(v)

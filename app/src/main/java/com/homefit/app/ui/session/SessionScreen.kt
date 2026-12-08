@@ -32,6 +32,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -47,6 +49,7 @@ import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -148,6 +151,8 @@ fun SessionScreen(navController: NavController, workoutId: Long) {
     val detailExercise = detailExerciseId?.let { id -> state.allExercises.firstOrNull { it.id == id } }
 
     Scaffold(
+        // Верхний inset уже применён в HomeFitRoot вокруг NavHost.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             SessionHeader(
                 title = state.workoutName.ifEmpty { "Тренировка" },
@@ -159,8 +164,16 @@ fun SessionScreen(navController: NavController, workoutId: Long) {
             }
         },
         bottomBar = {
-            Surface(tonalElevation = 3.dp, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Surface(
+                tonalElevation = 3.dp,
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            ) {
+                Column(
+                    Modifier
+                        .navigationBarsPadding()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
                     RestArea(vm)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         HoldButton(
@@ -190,7 +203,9 @@ fun SessionScreen(navController: NavController, workoutId: Long) {
         },
     ) { padding ->
         if (state.loading) {
-            Column(Modifier.fillMaxSize().padding(padding)) {}
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
             return@Scaffold
         }
 
@@ -201,7 +216,7 @@ fun SessionScreen(navController: NavController, workoutId: Long) {
         ) {
             if (state.exercises.isEmpty()) {
                 item {
-                    Card(Modifier.fillMaxWidth()) {
+                    Card(Modifier.fillMaxWidth(), shape = Fit.card) {
                         Text(
                             "Пусто. Добавь первое упражнение — и логируй подходы.",
                             modifier = Modifier.padding(16.dp),
@@ -297,7 +312,7 @@ fun SessionScreen(navController: NavController, workoutId: Long) {
                     }
                     summary.note?.let { tip ->
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = Fit.cardSmall,
                             color = MaterialTheme.colorScheme.secondaryContainer,
                             modifier = Modifier
                                 .padding(top = 8.dp)
@@ -390,7 +405,7 @@ private fun SessionHeader(
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack, modifier = Modifier.size(40.dp)) {
+        IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Назад",
@@ -405,8 +420,8 @@ private fun SessionHeader(
                 Text(
                     text = day.uppercase(),
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = 10.sp,
-                        lineHeight = 12.sp,
+                        fontSize = 12.sp,
+                        lineHeight = 14.sp,
                         letterSpacing = 0.8.sp,
                         fontWeight = FontWeight.Medium,
                     ),
@@ -479,6 +494,7 @@ private fun RestArea(vm: SessionViewModel) {
 private fun RestFinishedBanner() {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+        shape = Fit.card,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -759,9 +775,12 @@ private fun CoachCard(tips: List<CoachTip>) {
         color = MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.clickable { expanded = !expanded }) {
+        Column {
             Row(
-                Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button) { expanded = !expanded }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -834,6 +853,7 @@ private fun setDisplayText(kind: ExerciseKind, set: WorkoutSetEntity): String = 
 private fun SuggestionBanner(suggestion: ProgressionSuggestion, onAccept: (() -> Unit)?) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        shape = Fit.card,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(

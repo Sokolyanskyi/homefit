@@ -65,6 +65,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -209,7 +210,9 @@ fun ProgramsScreen(navController: NavController) {
         showProgramsOnly -> visible.filter { it.isProgram }
         else -> visible.filter { !it.isProgram }
     }
-    val gridRows = remember(gridItems) { gridItems.chunked(2) }
+    // На планшетах/складных карточки не растягиваются в две огромные колонки.
+    val columns = if (LocalConfiguration.current.screenWidthDp >= 840) 3 else 2
+    val gridRows = remember(gridItems, columns) { gridItems.chunked(columns) }
 
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.importFromUri(uri)
@@ -253,7 +256,7 @@ fun ProgramsScreen(navController: NavController) {
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(top = 12.dp, bottom = Fit.navBarClearance),
+        contentPadding = PaddingValues(top = Fit.Space.m, bottom = Fit.navBarClearance),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item(key = "header") {
@@ -445,6 +448,7 @@ fun ProgramsScreen(navController: NavController) {
                     EmptyState(
                         title = "Ничего не нашлось",
                         subtitle = "Попробуй другую категорию или сбрось фильтры.",
+                        icon = Icons.Outlined.Search,
                     )
                     TextButton(onClick = { resetFilters() }) { Text("Сбросить фильтры") }
                 }
@@ -701,14 +705,19 @@ private fun SearchField(value: String, onValueChange: (String) -> Unit, modifier
                 },
             )
             if (value.isNotEmpty()) {
-                Icon(
-                    Icons.Outlined.Close,
-                    contentDescription = "Очистить",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .size(20.dp)
+                Box(
+                    Modifier
+                        .size(48.dp)
                         .clickable { onValueChange("") },
-                )
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Outlined.Close,
+                        contentDescription = "Очистить",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
     }
@@ -774,7 +783,7 @@ private fun CategoryChip(
 
     Row(
         Modifier
-            .height(40.dp)
+            .height(48.dp)
             .clip(Fit.pill)
             .background(background)
             .clickable(interactionSource = src, indication = null, onClick = onClick)
@@ -811,7 +820,7 @@ private fun QuickFilterChip(label: String, selected: Boolean, onClick: () -> Uni
 
     Row(
         Modifier
-            .height(38.dp)
+            .height(48.dp)
             .clip(Fit.pill)
             .drawBehind {
                 if (selected) {
@@ -865,7 +874,7 @@ private fun CatalogTabs(selected: CatalogTab, onSelect: (CatalogTab) -> Unit) {
                 Box(
                     Modifier
                         .weight(1f)
-                        .height(38.dp)
+                        .height(48.dp)
                         .clip(Fit.pill)
                         .background(
                             if (active) MaterialTheme.colorScheme.tertiaryContainer
@@ -1025,21 +1034,28 @@ private fun DurationPill(minutes: Int, modifier: Modifier = Modifier) {
 @Composable
 private fun PinDot(pinned: Boolean, onToggle: () -> Unit, size: Int = 34) {
     val src = rememberPressSource()
+    // Внешняя зона 48dp: кружок остаётся компактным, а палец попадает.
     Box(
         Modifier
-            .size(size.dp)
-            .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.92f))
-            .pressScale(src)
+            .size(48.dp)
             .clickable(interactionSource = src, indication = null, onClick = onToggle),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            if (pinned) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-            contentDescription = if (pinned) "Убрать из избранного" else "В избранное",
-            tint = if (pinned) Color(0xFF17170F) else Color(0xFF3A3A34),
-            modifier = Modifier.size((size * 0.44f).dp),
-        )
+        Box(
+            Modifier
+                .size(size.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.92f))
+                .pressScale(src),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                if (pinned) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                contentDescription = if (pinned) "Убрать из избранного" else "В избранное",
+                tint = if (pinned) Color(0xFF17170F) else Color(0xFF3A3A34),
+                modifier = Modifier.size((size * 0.44f).dp),
+            )
+        }
     }
 }
 
@@ -1208,7 +1224,7 @@ private fun CreateTile(onClick: () -> Unit) {
         Icon(
             Icons.Outlined.Add,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = Fit.accentText(),
             modifier = Modifier.size(20.dp),
         )
         Text(
@@ -1266,7 +1282,7 @@ private fun FilterSheet(
                         Text(
                             "✓",
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = Fit.accentText(),
                         )
                     }
                 }

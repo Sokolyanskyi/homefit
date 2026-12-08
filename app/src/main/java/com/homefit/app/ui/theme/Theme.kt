@@ -7,8 +7,17 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+
+/**
+ * Фактическая тёмная тема приложения (а не системная): нужна токенам вне
+ * MaterialTheme, которые раньше смотрели на isSystemInDarkTheme() и
+ * расходились с выбранной пользователем темой.
+ */
+val LocalDarkTheme = staticCompositionLocalOf { false }
 
 /**
  * Фигуры M3 выровнены на токены Fit: card 24, hero 28, cardSmall 16.
@@ -72,10 +81,12 @@ fun HomeFitTheme(
 ) {
     val theme = Themes.byId(themeId)
     val scheme = if (darkTheme) theme.dark else theme.light
-    MaterialTheme(
-        colorScheme = animatedScheme(scheme),
-        typography = fitTypography(),
-        shapes = FitShapes,
-        content = content,
-    )
+    CompositionLocalProvider(LocalDarkTheme provides darkTheme) {
+        MaterialTheme(
+            colorScheme = animatedScheme(scheme),
+            typography = fitTypography(),
+            shapes = FitShapes,
+            content = content,
+        )
+    }
 }

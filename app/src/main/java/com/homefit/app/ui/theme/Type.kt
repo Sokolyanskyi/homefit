@@ -19,7 +19,10 @@ val FitFontFamily: FontFamily = FontFamily(
     Font(R.font.montserrat_extrabold, FontWeight.ExtraBold),
 )
 
-/** Типографическая шкала: крупные стили — Montserrat, тело — дефолт. */
+/**
+ * Типографическая шкала целиком на Montserrat: смесь Montserrat в заголовках
+ * с системным Roboto в теле давала разный рисунок букв в соседних строках.
+ */
 fun fitTypography(): Typography {
     val base = Typography()
     return base.copy(
@@ -31,5 +34,12 @@ fun fitTypography(): Typography {
         headlineSmall = base.headlineSmall.copy(fontFamily = FitFontFamily),
         titleLarge = base.titleLarge.copy(fontFamily = FitFontFamily),
         titleMedium = base.titleMedium.copy(fontFamily = FitFontFamily),
+        titleSmall = base.titleSmall.copy(fontFamily = FitFontFamily),
+        bodyLarge = base.bodyLarge.copy(fontFamily = FitFontFamily),
+        bodyMedium = base.bodyMedium.copy(fontFamily = FitFontFamily),
+        bodySmall = base.bodySmall.copy(fontFamily = FitFontFamily),
+        labelLarge = base.labelLarge.copy(fontFamily = FitFontFamily),
+        labelMedium = base.labelMedium.copy(fontFamily = FitFontFamily),
+        labelSmall = base.labelSmall.copy(fontFamily = FitFontFamily),
     )
 }

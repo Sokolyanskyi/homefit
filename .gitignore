@@ -9,3 +9,7 @@ downloads/
 tools/
 *.log
 screens/ui*.xml
+
+# Ключ подписи
+keystore.properties
+keystore/

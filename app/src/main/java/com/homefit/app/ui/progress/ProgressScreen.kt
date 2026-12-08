@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.homefit.app.ui.components.ExercisePickerDialog
+import com.homefit.app.ui.components.LoadingState
 import com.homefit.app.ui.theme.Fit
 import com.homefit.app.util.Formatters
 
@@ -52,6 +53,8 @@ fun ProgressScreen() {
     val selectedExercise = state.exercises.firstOrNull { it.id == state.selectedExerciseId }
 
     Scaffold(
+        // Верхний inset уже применён в HomeFitRoot вокруг NavHost.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = { TopAppBar(title = { Text("Прогресс") }, windowInsets = WindowInsets(0, 0, 0, 0)) },
     ) { padding ->
         LazyColumn(
@@ -63,6 +66,9 @@ fun ProgressScreen() {
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (state.loading) {
+                item(key = "loading") { LoadingState(Modifier.fillMaxWidth()) }
+            }
             // Тренировки по неделям
             item {
                 Card(shape = com.homefit.app.ui.theme.Fit.card, modifier = Modifier.fillMaxWidth()) {
@@ -108,7 +114,7 @@ fun ProgressScreen() {
                                 Text(
                                     selectedExercise?.name ?: "Выбери упражнение",
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = Fit.accentText(),
                                 )
                             }
                             Icon(
@@ -179,7 +185,7 @@ fun ProgressScreen() {
                                     Icon(
                                         Icons.Outlined.EmojiEvents,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.size(18.dp),
                                     )
                                 }

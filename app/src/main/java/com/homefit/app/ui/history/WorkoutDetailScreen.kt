@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -38,6 +39,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavController
 import com.homefit.app.data.db.entities.ExerciseKind
+import com.homefit.app.ui.components.EmptyState
+import com.homefit.app.ui.components.LoadingState
+import com.homefit.app.ui.theme.Fit
 import com.homefit.app.util.Formatters
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,6 +74,8 @@ fun WorkoutDetailScreen(navController: NavController, workoutId: Long) {
     }
 
     Scaffold(
+        // Верхний inset уже применён в HomeFitRoot вокруг NavHost.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
@@ -95,13 +101,24 @@ fun WorkoutDetailScreen(navController: NavController, workoutId: Long) {
         },
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().padding(padding).navigationBarsPadding(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (state.loading) {
+                item(key = "loading") { LoadingState(Modifier.fillMaxWidth()) }
+            }
+            if (!state.loading && state.workout == null) {
+                item(key = "not-found") {
+                    EmptyState(
+                        title = "Тренировка не найдена",
+                        subtitle = "Возможно, она удалена из истории.",
+                    )
+                }
+            }
             state.workout?.let { workout ->
                 item {
-                    Card(Modifier.fillMaxWidth()) {
+                    Card(Modifier.fillMaxWidth(), shape = Fit.card) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
                                 Formatters.workoutDate(workout.startedAt),
@@ -120,7 +137,7 @@ fun WorkoutDetailScreen(navController: NavController, workoutId: Long) {
             }
 
             items(state.groups, key = { it.exercise?.id ?: it.sets.firstOrNull()?.id ?: -1L }) { group ->
-                Card(Modifier.fillMaxWidth()) {
+                Card(Modifier.fillMaxWidth(), shape = Fit.card) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             group.exercise?.name ?: "Упражнение",

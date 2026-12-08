@@ -1,4 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Графитовый фон: мягкое свечение за знаком, край уходит в почти чёрный. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -8,12 +9,25 @@
     <path android:pathData="M0,0 h108 v108 h-108 z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:type="linear"
-                android:startX="0" android:startY="0"
-                android:endX="108" android:endY="108">
-                <item android:offset="0.0" android:color="#FF00BFA5" />
-                <item android:offset="0.55" android:color="#FF00897B" />
-                <item android:offset="1.0" android:color="#FF003D3B" />
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="48"
+                android:gradientRadius="80">
+                <item android:offset="0.0" android:color="#FF1E2428" />
+                <item android:offset="0.6" android:color="#FF121619" />
+                <item android:offset="1.0" android:color="#FF0A0C0E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M0,0 h108 v108 h-108 z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="46"
+                android:gradientRadius="44">
+                <item android:offset="0.0" android:color="#1FC8F031" />
+                <item android:offset="1.0" android:color="#00C8F031" />
             </gradient>
         </aapt:attr>
     </path>

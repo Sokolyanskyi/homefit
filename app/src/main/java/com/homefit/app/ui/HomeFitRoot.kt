@@ -7,7 +7,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FitnessCenter
@@ -21,10 +25,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -109,6 +115,8 @@ fun HomeFitRoot() {
             modifier = Modifier.imePadding(),
             bottomBar = {
                 if (currentRoute in topLevel) {
+                    // На широких экранах бар не растягивается на всю планшетную ширину.
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     SpringPillNav(
                         tabs = tabs.map { PillTab(it.route, it.label, it.icon) },
                         selectedRoute = currentRoute,
@@ -133,7 +141,9 @@ fun HomeFitRoot() {
                         centerIcon = Icons.Outlined.PlayArrow,
                         centerContentDescription = "Начать тренировку",
                         onCenterClick = startWorkout,
+                        modifier = Modifier.widthIn(max = 560.dp),
                     )
+                    }
                 }
             }
         ) { padding ->
@@ -144,13 +154,27 @@ fun HomeFitRoot() {
             val rise = if (motionOn) spring<IntOffset>(dampingRatio = 0.8f, stiffness = 500f)
             else snap<IntOffset>()
 
+            // Верхний inset применяем здесь; экраны внутри не добавляют его
+            // повторно. Контент ограничен читаемой шириной и центрируется:
+            // каталог и библиотека используют широкий максимум, остальные
+            // экраны читаются одной колонкой ~600dp.
+            val wideContent = currentRoute?.startsWith("exercises") == true ||
+                currentRoute == Routes.PROGRAMS
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(top = padding.calculateTopPadding()),
+                contentAlignment = Alignment.TopCenter,
+            ) {
             NavHost(
                 navController = navController,
                 startDestination = Routes.TODAY,
                 // Нижний отступ Scaffold не применяем: контент заходит под
                 // плавающий бар (для прозрачного выреза под FAB), а экраны
                 // сами добавляют клиренс через Fit.navBarClearance.
-                modifier = Modifier.padding(top = padding.calculateTopPadding()),
+                modifier = Modifier
+                    .widthIn(max = if (wideContent) 840.dp else 600.dp)
+                    .fillMaxSize(),
                 enterTransition = {
                     if (targetState.destination.route in detailRoutes) {
                         slideInVertically(rise) { it / 3 } + fadeIn(fade)
@@ -227,6 +251,7 @@ fun HomeFitRoot() {
                     val workoutId = requireNotNull(entry.arguments?.getLong("workoutId"))
                     WorkoutDetailScreen(navController = navController, workoutId = workoutId)
                 }
+            }
             }
         }
     }

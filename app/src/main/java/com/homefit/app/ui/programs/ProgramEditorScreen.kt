@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -83,6 +84,7 @@ import com.homefit.app.ui.motion.FitMotion
 import com.homefit.app.ui.motion.components.HoldIconButton
 import com.homefit.app.ui.motion.components.SpringAccordion
 import com.homefit.app.ui.motion.motionSpring
+import com.homefit.app.ui.theme.Fit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -122,6 +124,8 @@ fun ProgramEditorScreen(navController: NavController, programId: Long) {
     }
 
     Scaffold(
+        // Верхний inset уже применён в HomeFitRoot вокруг NavHost.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 title = { Text(state.program?.name ?: "Программа") },
@@ -157,7 +161,7 @@ fun ProgramEditorScreen(navController: NavController, programId: Long) {
         },
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().padding(padding).navigationBarsPadding(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -285,7 +289,7 @@ private fun CatalogMeta(
     onCategory: (String) -> Unit,
     onLevel: (String) -> Unit,
 ) {
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), shape = Fit.card) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text(
                 "Категория",
@@ -333,7 +337,7 @@ private fun DayCard(
     onRemoveRow: (Long) -> Unit,
     onReorder: (List<Long>) -> Unit,
 ) {
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), shape = Fit.card) {
         SpringAccordion(
             expanded = expanded,
             header = {
@@ -477,7 +481,8 @@ private fun DayCard(
                         // после длинного нажатия — скролл не ломается.
                         Box(
                             Modifier
-                                .size(32.dp)
+                                // 48dp зона жеста; сам значок остаётся 24dp.
+                                .size(48.dp)
                                 .pointerInput(rowUi.row.id, dayUi.rows) {
                                     detectDragGesturesAfterLongPress(
                                         onDragStart = {

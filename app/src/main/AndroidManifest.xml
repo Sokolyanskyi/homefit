@@ -1,17 +1,18 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Точный будильник отдыха. Без разрешения RestAlarm падает на неточный. -->
+    <!-- РўРѕС‡РЅС‹Р№ Р±СѓРґРёР»СЊРЅРёРє РѕС‚РґС‹С…Р°. Р‘РµР· СЂР°Р·СЂРµС€РµРЅРёСЏ RestAlarm РїР°РґР°РµС‚ РЅР° РЅРµС‚РѕС‡РЅС‹Р№. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <!-- Недельное напоминание о весе переживает перезагрузку. -->
+    <!-- РќРµРґРµР»СЊРЅРѕРµ РЅР°РїРѕРјРёРЅР°РЅРёРµ Рѕ РІРµСЃРµ РїРµСЂРµР¶РёРІР°РµС‚ РїРµСЂРµР·Р°РіСЂСѓР·РєСѓ. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".HomeFitApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.HomeFit">
@@ -26,14 +27,14 @@
             </intent-filter>
         </activity>
 
-        <!-- Будильник окончания отдыха: единственный источник уведомления,
-             переживает выгрузку процесса. -->
+        <!-- Р‘СѓРґРёР»СЊРЅРёРє РѕРєРѕРЅС‡Р°РЅРёСЏ РѕС‚РґС‹С…Р°: РµРґРёРЅСЃС‚РІРµРЅРЅС‹Р№ РёСЃС‚РѕС‡РЅРёРє СѓРІРµРґРѕРјР»РµРЅРёСЏ,
+             РїРµСЂРµР¶РёРІР°РµС‚ РІС‹РіСЂСѓР·РєСѓ РїСЂРѕС†РµСЃСЃР°. -->
         <receiver
             android:name=".notify.RestAlarmReceiver"
             android:exported="false" />
 
-        <!-- Недельное напоминание о весе: уведомление в понедельник 9:00
-             и восстановление расписания после перезагрузки. -->
+        <!-- РќРµРґРµР»СЊРЅРѕРµ РЅР°РїРѕРјРёРЅР°РЅРёРµ Рѕ РІРµСЃРµ: СѓРІРµРґРѕРјР»РµРЅРёРµ РІ РїРѕРЅРµРґРµР»СЊРЅРёРє 9:00
+             Рё РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРёРµ СЂР°СЃРїРёСЃР°РЅРёСЏ РїРѕСЃР»Рµ РїРµСЂРµР·Р°РіСЂСѓР·РєРё. -->
         <receiver
             android:name=".notify.WeightReminderReceiver"
             android:exported="false">

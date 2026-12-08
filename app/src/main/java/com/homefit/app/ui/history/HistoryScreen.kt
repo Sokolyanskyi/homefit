@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -35,6 +36,7 @@ import androidx.navigation.NavController
 import com.homefit.app.data.db.entities.WorkoutEntity
 import com.homefit.app.ui.Routes
 import com.homefit.app.ui.components.EmptyState
+import com.homefit.app.ui.components.LoadingState
 import com.homefit.app.ui.motion.components.HoldIconButton
 import com.homefit.app.ui.motion.pressScale
 import com.homefit.app.ui.motion.rememberPressSource
@@ -47,6 +49,8 @@ fun HistoryScreen(navController: NavController) {
     val state by vm.state.collectAsState()
 
     Scaffold(
+        // Верхний inset уже применён в HomeFitRoot вокруг NavHost.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = { TopAppBar(title = { Text("История") }, windowInsets = WindowInsets(0, 0, 0, 0)) },
     ) { padding ->
         LazyColumn(
@@ -58,11 +62,15 @@ fun HistoryScreen(navController: NavController) {
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (state.loading) {
+                item(key = "loading") { LoadingState(Modifier.fillMaxWidth()) }
+            }
             if (state.items.isEmpty() && !state.loading) {
                 item {
                     EmptyState(
                         title = "История пуста",
                         subtitle = "Заверши первую тренировку — она появится здесь.",
+                        icon = Icons.Outlined.History,
                     )
                 }
             }

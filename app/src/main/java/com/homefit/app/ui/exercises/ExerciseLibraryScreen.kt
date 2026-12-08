@@ -6,11 +6,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -43,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -50,6 +53,7 @@ import com.homefit.app.data.db.entities.ExerciseEntity
 import com.homefit.app.data.db.entities.ExerciseKind
 import com.homefit.app.domain.model.MuscleGroups
 import com.homefit.app.ui.components.KindSelectorChips
+import com.homefit.app.ui.components.LoadingState
 import com.homefit.app.ui.components.label
 import com.homefit.app.ui.motion.components.HoldIconButton
 import com.homefit.app.ui.motion.pressScale
@@ -71,6 +75,8 @@ fun ExerciseLibraryScreen(
 ) {
     val vm: LibraryViewModel = viewModel()
     val state by vm.state.collectAsState()
+    // Две панели на планшетах и складных: список слева, детали справа.
+    val wide = LocalConfiguration.current.screenWidthDp >= 840
     var detailTarget by remember { mutableStateOf<ExerciseEntity?>(null) }
 
     LaunchedEffect(initialQuery) {
@@ -122,6 +128,8 @@ fun ExerciseLibraryScreen(
     }
 
     Scaffold(
+        // Верхний inset уже применён в HomeFitRoot вокруг NavHost.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 title = { Text("Библиотека упражнений") },
@@ -136,17 +144,25 @@ fun ExerciseLibraryScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { vm.startEdit(null) }) {
+            FloatingActionButton(
+                onClick = { vm.startEdit(null) },
+                modifier = Modifier.navigationBarsPadding(),
+            ) {
                 Icon(Icons.Outlined.Add, contentDescription = "Своё упражнение")
             }
         },
     ) { padding ->
-        Column(
+        Row(
             Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 16.dp),
+                .padding(padding),
         ) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .padding(horizontal = 16.dp),
+            ) {
             OutlinedTextField(
                 value = state.query,
                 onValueChange = { vm.setQuery(it) },
@@ -184,9 +200,13 @@ fun ExerciseLibraryScreen(
                 }
             }
             LazyColumn(
-                contentPadding = PaddingValues(vertical = 12.dp),
+                // Нижний запас: FAB не должен перекрывать последнюю строку.
+                contentPadding = PaddingValues(top = 12.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (state.loading) {
+                    item(key = "loading") { LoadingState(Modifier.fillMaxWidth()) }
+                }
                 groups.forEach { group ->
                     item(key = "header-${group.title}") {
                         Row(
@@ -222,6 +242,17 @@ fun ExerciseLibraryScreen(
                     }
                 }
             }
+            }
+            if (wide && detailTarget != null) {
+                com.homefit.app.ui.components.ExerciseDetailPane(
+                    exercise = detailTarget,
+                    onDismiss = { detailTarget = null },
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .padding(16.dp),
+                )
+            }
         }
     }
 
@@ -235,10 +266,12 @@ fun ExerciseLibraryScreen(
         )
     }
 
-    com.homefit.app.ui.components.ExerciseDetailSheet(
-        exercise = detailTarget,
-        onDismiss = { detailTarget = null },
-    )
+    if (!wide) {
+        com.homefit.app.ui.components.ExerciseDetailSheet(
+            exercise = detailTarget,
+            onDismiss = { detailTarget = null },
+        )
+    }
 }
 
 @Composable

@@ -18,6 +18,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -49,7 +51,8 @@ fun WeightChart(
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val motionOn = LocalMotionEnabled.current
     val measurer = rememberTextMeasurer()
-    val labelStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, color = labelColor)
+    // 10sp не читался на плотных экранах; 12sp влезает и остаётся подписью.
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, color = labelColor)
 
     // Нормализованные координаты (x 0..1, y 0..1 сверху вниз) — не зависят
     // от размера Canvas. Пружины живут между рекомпозициями.
@@ -63,8 +66,7 @@ fun WeightChart(
 
     fun target(i: Int): Offset {
         val x = if (points.size == 1) 0.5f else i.toFloat() / (points.size - 1)
-        val y = 0.08f + ((points[i].second - bounds.first) / bounds.second).coerceIn(0f, 1f) * 0.8f
-        return Offset(x, y)
+        return Offset(x, weightToY(points[i].second, bounds.first, bounds.second))
     }
 
     LaunchedEffect(points, motionOn) {
@@ -83,7 +85,15 @@ fun WeightChart(
         }
     }
 
-    Canvas(modifier) {
+    // Canvas для TalkBack пустой: описываем последнее значение и диапазон.
+    val chartDescription = if (points.isEmpty()) {
+        "График веса без данных"
+    } else {
+        val values = points.map { it.second }
+        "График веса: последний ${Formatters.weightNum(values.last())} кг, " +
+            "от ${Formatters.weightNum(values.min())} до ${Formatters.weightNum(values.max())} кг"
+    }
+    Canvas(modifier.semantics { contentDescription = chartDescription }) {
         if (springs.isEmpty() || springs.size != points.size) return@Canvas
 
         // Сетка: три внутренние горизонтальные линии
@@ -151,6 +161,17 @@ fun WeightChart(
             }
         }
     }
+}
+
+/**
+ * Y-доля точки (0..1 сверху вниз): чем больше вес, тем выше на графике.
+ * Canvas растёт вниз, поэтому нормировка инвертируется - без этого падение
+ * веса рисовалось бы как рост.
+ */
+internal fun weightToY(value: Float, bottom: Float, range: Float): Float {
+    if (range <= 0f) return 0.5f
+    val norm = ((value - bottom) / range).coerceIn(0f, 1f)
+    return 0.08f + (1f - norm) * 0.8f
 }
 
 /** Подпись у шкалы: start — по левому краю точки, иначе по правому. */

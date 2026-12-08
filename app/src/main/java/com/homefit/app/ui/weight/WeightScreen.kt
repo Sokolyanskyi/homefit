@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -88,7 +89,11 @@ fun WeightScreen() {
     var deleteTarget by remember { mutableStateOf<WeightEntryEntity?>(null) }
     var rangeMonths by remember { mutableStateOf<Int?>(3) }
 
-    Scaffold(containerColor = MaterialTheme.colorScheme.surface) { padding ->
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        // Верхний inset уже применён в HomeFitRoot вокруг NavHost.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+    ) { padding ->
         if (state.loading) {
             Column(
                 Modifier
@@ -107,7 +112,8 @@ fun WeightScreen() {
                 .fillMaxSize()
                 .padding(padding),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 20.dp, end = 20.dp, top = 12.dp, bottom = Fit.navBarClearance,
+                start = Fit.Space.xl, end = Fit.Space.xl, top = Fit.Space.m,
+                bottom = Fit.navBarClearance,
             ),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -307,6 +313,7 @@ private fun CurrentWeightCard(state: WeightUiState, modifier: Modifier = Modifie
 private fun DeltaPill(delta: Float?, suffix: String) {
     val container = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.10f)
     val content = MaterialTheme.colorScheme.onTertiaryContainer
+    val onCard = MaterialTheme.colorScheme.tertiaryContainer
     Surface(shape = Fit.pill, color = container) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -317,13 +324,13 @@ private fun DeltaPill(delta: Float?, suffix: String) {
                 delta < -0.05f -> Icon(
                     Icons.AutoMirrored.Outlined.TrendingDown,
                     contentDescription = "Снижение",
-                    tint = Color(0xFF66BB6A),
+                    tint = Fit.readableOn(onCard, MaterialTheme.colorScheme.tertiary, content),
                     modifier = Modifier.size(15.dp),
                 )
                 delta > 0.05f -> Icon(
                     Icons.AutoMirrored.Outlined.TrendingUp,
                     contentDescription = "Рост",
-                    tint = Color(0xFFFF7043),
+                    tint = Fit.readableOn(onCard, MaterialTheme.colorScheme.error, content),
                     modifier = Modifier.size(15.dp),
                 )
                 else -> Icon(
@@ -433,7 +440,7 @@ private fun EmptyChartHint(modifier: Modifier = Modifier) {
             Icon(
                 Icons.Outlined.MonitorWeight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                tint = Fit.accentText(),
                 modifier = Modifier.size(44.dp),
             )
             Spacer(Modifier.height(10.dp))
@@ -472,7 +479,7 @@ private fun ReminderCard(
             Icon(
                 Icons.Outlined.NotificationsActive,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.size(20.dp),
             )
             Column(
@@ -514,7 +521,7 @@ private fun TipsCard(tips: List<WeightTips.Tip>, modifier: Modifier = Modifier) 
                 Icon(
                     Icons.Outlined.TipsAndUpdates,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
@@ -528,10 +535,17 @@ private fun TipsCard(tips: List<WeightTips.Tip>, modifier: Modifier = Modifier) 
             Spacer(Modifier.height(12.dp))
             tips.forEachIndexed { index, tip ->
                 if (index > 0) Spacer(Modifier.height(12.dp))
+                val cardBg = MaterialTheme.colorScheme.secondaryContainer
                 val accent = when (tip.kind) {
-                    WeightTips.Kind.ADD -> Color(0xFF66BB6A)
-                    WeightTips.Kind.AVOID -> Color(0xFFEF5350)
-                    WeightTips.Kind.TRY -> MaterialTheme.colorScheme.primary
+                    WeightTips.Kind.ADD -> Fit.readableOn(
+                        cardBg, MaterialTheme.colorScheme.tertiary,
+                        MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                    WeightTips.Kind.AVOID -> Fit.readableOn(
+                        cardBg, MaterialTheme.colorScheme.error,
+                        MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                    WeightTips.Kind.TRY -> Fit.accentTextOn(cardBg)
                 }
                 val icon = when (tip.kind) {
                     WeightTips.Kind.ADD -> Icons.Outlined.AddCircle
@@ -608,13 +622,13 @@ private fun HistoryRow(
                             Icon(
                                 if (down) Icons.AutoMirrored.Outlined.TrendingDown else Icons.AutoMirrored.Outlined.TrendingUp,
                                 contentDescription = null,
-                                tint = if (down) Color(0xFF66BB6A) else Color(0xFFFF7043),
+                                tint = if (down) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
                                 modifier = Modifier.size(13.dp),
                             )
                             Text(
                                 Formatters.deltaKg(delta) + " кг",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (down) Color(0xFF66BB6A) else Color(0xFFFF7043),
+                                color = if (down) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
                                 modifier = Modifier.padding(start = 3.dp),
                             )
                         }
@@ -626,7 +640,7 @@ private fun HistoryRow(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
-            IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
+            IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                 Icon(
                     Icons.Outlined.Delete,
                     contentDescription = "Удалить запись",
