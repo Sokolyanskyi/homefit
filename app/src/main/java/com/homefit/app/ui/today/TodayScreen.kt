@@ -111,7 +111,7 @@ import java.time.LocalTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TodayScreen(navController: NavController) {
+fun TodayScreen(navController: NavController, onOpenTab: (String) -> Unit) {
     val vm: TodayViewModel = viewModel()
     val state by vm.state.collectAsState()
     val themeId by vm.themeId.collectAsState()
@@ -225,7 +225,7 @@ fun TodayScreen(navController: NavController) {
                 item {
                     WeightBannerCard(
                         banner = banner,
-                        onClick = { navController.navigate(Routes.WEIGHT) },
+                        onClick = { onOpenTab(Routes.WEIGHT) },
                     )
                 }
             }
@@ -400,7 +400,7 @@ fun TodayScreen(navController: NavController) {
                         iconTint = Fit.muscle(MuscleGroups.LEGS),
                         title = "Выбрать программу",
                         subtitle = "9 готовых и свои — с подсказками прогрессии",
-                        onClick = { navController.navigate(Routes.PROGRAMS) },
+                        onClick = { onOpenTab(Routes.PROGRAMS) },
                         modifier = Modifier.staggerIn(7),
                     )
                 }
